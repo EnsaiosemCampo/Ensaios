@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ensaios em Campo — Acesso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10130f;
+    --panel: #171b15;
+    --panel-2: #1e2319;
+    --line: #2e3527;
+    --amber: #d99a2b;
+    --amber-dim: #8a6a2a;
+    --text: #e9e6dc;
+    --text-dim: #93998a;
+    --red: #c1503f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Mono', monospace;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:32px 26px;
+    max-width:380px;
+    width:100%;
+    text-align:center;
+  }
+  .brand{
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:26px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .brand span{color:var(--amber);}
+  .tag{
+    font-size:10.5px;
+    letter-spacing:2px;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin-bottom:28px;
+  }
+  input[type="file"]{display:none;}
+  .btn{
+    display:inline-block;
+    width:100%;
+    padding:15px;
+    background:var(--amber);
+    color:#1a1408;
+    border:none;
+    border-radius:6px;
+    font-family:'Barlow Condensed', sans-serif;
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  .btn:active{transform:scale(0.98);}
+  .hint{
+    font-size:12px;
+    color:var(--text-dim);
+    margin-top:18px;
+    line-height:1.6;
+  }
+  .error{
+    color:var(--red);
+    font-size:13px;
+    margin-top:14px;
+    display:none;
+  }
+  .loading{
+    display:none;
+    color:var(--amber-dim);
+    font-size:13px;
+    margin-top:14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand">Ensaios em <span>Campo</span></div>
+  <div class="tag">Acesso restrito</div>
+
+  <label class="btn" for="file-input">Selecionar arquivo do app</label>
+  <input type="file" id="file-input" accept=".html,.htm">
+
+  <div class="error" id="error"></div>
+  <div class="loading" id="loading">Carregando...</div>
+
+  <div class="hint">
+    Selecione o arquivo <b>.html</b> do aplicativo que você recebeu.
+    Ele roda direto aqui, sem sair desta página — nada é enviado
+    pra nenhum servidor.
+  </div>
+</div>
+
+<script>
+document.getElementById('file-input').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  const errEl = document.getElementById('error');
+  const loadingEl = document.getElementById('loading');
+  errEl.style.display = 'none';
+
+  if (!file) return;
+
+  loadingEl.style.display = 'block';
+
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    const content = evt.target.result;
+    try{
+      document.open();
+      document.write(content);
+      document.close();
+    } catch(err){
+      loadingEl.style.display = 'none';
+      errEl.textContent = 'Não foi possível carregar o arquivo. Confirme que é o arquivo certo do app.';
+      errEl.style.display = 'block';
+    }
+  };
+  reader.onerror = function(){
+    loadingEl.style.display = 'none';
+    errEl.textContent = 'Erro ao ler o arquivo.';
+    errEl.style.display = 'block';
+  };
+  reader.readAsText(file);
+});
+</script>
+
+</body>
+</html>
